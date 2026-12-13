@@ -35,21 +35,9 @@ The 30-day repeat-order rate of new customers fell from **44.2% to 38.9%**, star
 4. Tested hypotheses: delivery time, cancellations, fees, coupons, channels.
 5. Turned findings into requirements, user stories, a business case and an A/B test plan.
 
-## Limitations (stated honestly)
+## Limitations 
 
 - Data is simulated, so figures are illustrative; the method is the point.
 - Fee and coupon effects are correlations, which is why an A/B test is recommended.
 - Several business case inputs are labeled assumptions to confirm with Finance, Ops and Tech.
 
-## Resume bullets (edit to match your wording)
-
-- Analyzed 10,000+ order records with SQL to diagnose a 5-point drop in new-customer repeat rate, isolating the cause to two delivery zones.
-- Built a business case with conservative, base and optimistic scenarios showing a 72% base-case ROI and 7-month payback for a retention pilot.
-- Wrote a BRD with 6 functional requirements, 5 user stories with acceptance criteria and an A/B test design (4,200 customers per group).
-- Created a stakeholder-ready dashboard, process maps and a 5-slide executive deck.
-
-## Interview talking points
-
-- **"What was the hardest part?"** Separating correlation from causation. Fees looked harmful, but free delivery only applies to bigger orders, so I recommended an A/B test.
-- **"How did you handle messy data?"** I logged every issue, its row count and the fix. I kept blank cells that were blank by design, and filled missing zones from the customers table.
-- **"What would you do next?"** Validate rider supply with real operations data, confirm margin assumptions with Finance, and run the pilot.
