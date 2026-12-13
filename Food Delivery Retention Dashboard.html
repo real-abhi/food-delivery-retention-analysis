@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Food Delivery Retention Dashboard</title>
+<meta name="claude:search" content="Business analyst portfolio dashboard on why new food delivery customers stopped reordering. Shows repeat-order rate by month and zone, delivery times, complaints, current versus proposed process flow and a business case. Uses simulated data. Resembles a Power BI retention dashboard.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#1b2333;--muted:#5d677d;--line:#e2e6ef;--a:#2f5fd0;--b:#d9534f;--ok:#2e8b57;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141d;--card:#1a2030;--fg:#e8ecf5;--muted:#9aa5bd;--line:#2a3247;--a:#6f98f5;--b:#f0807b;--ok:#5cc08a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141d;--card:#1a2030;--fg:#e8ecf5;--muted:#9aa5bd;--line:#2a3247;--a:#6f98f5;--b:#f0807b;--ok:#5cc08a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--muted);font-size:13px}
+.bad{color:var(--b)}.ok{color:var(--ok)}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:14px}
+.row{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.track{background:var(--line);border-radius:5px;height:14px;overflow:hidden}
+.bar{height:100%;background:var(--a);border-radius:5px}.bar.b{background:var(--b)}
+.pair .track{margin-bottom:3px}
+.legend{font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;background:var(--a)}.legend i.b{background:var(--b)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+pre.mermaid{background:transparent;margin:0;text-align:center}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Why are new customers not coming back?</h1>
+<p class="sub">Food delivery retention analysis | Business analyst portfolio project | Simulated data: 5,000 customers, 10,589 orders, Dec 2025 to Nov 2026</p>
+
+<div class="grid">
+<div class="card kpi"><b>44.2%</b><span>30-day repeat rate, Dec to May signups</span></div>
+<div class="card kpi"><b class="bad">38.9%</b><span>30-day repeat rate, Jun to Oct signups</span></div>
+<div class="card kpi"><b class="bad">25.8%</b><span>East zone repeat rate now (was 41.6%)</span></div>
+<div class="card kpi"><b class="bad">53 min</b><span>East avg delivery time (was 40)</span></div>
+<div class="card kpi"><b class="bad">7.6</b><span>Complaints per 100 orders (was 3.8)</span></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>Repeat rate by signup month (%)</h2><div id="c1"></div><p class="note">The drop starts with July signups.</p></div>
+<div class="card"><h2>Repeat rate by first delivery experience (%)</h2><div id="c2"></div><p class="note">A late or cancelled first order rarely leads to a second.</p></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>Repeat rate by zone (%)</h2><div class="legend"><i></i>Dec to May<i class="b"></i>Jun to Oct</div><div id="c3" class="pair"></div><p class="note">East and South drive the decline.</p></div>
+<div class="card"><h2>Avg delivery time by zone (min)</h2><div class="legend"><i></i>Before June<i class="b"></i>Aug onward</div><div id="c4" class="pair"></div><p class="note">Same two zones slowed down.</p></div>
+</div>
+
+<div class="card" style="margin-bottom:14px"><h2>Complaints by category</h2><div class="legend"><i></i>Dec to May<i class="b"></i>Jun to Nov</div><div id="c5" class="pair"></div><p class="note">Late delivery and fee complaints grew the most.</p></div>
+
+<div class="two">
+<div class="card"><h2>Current process (first order)</h2>
+<pre class="mermaid">
+flowchart TD
+A[Customer places first order] --> B{Rider free?}
+B -- No --> C[Order waits, no warning]
+B -- Yes --> D[Delivered]
+C --> E[Delivered late, 45+ min]
+E --> F[Complaint or silence]
+D --> G[Customer may reorder]
+F --> H[No follow-up: customer leaves]
+</pre></div>
+<div class="card"><h2>Proposed process</h2>
+<pre class="mermaid">
+flowchart TD
+A[Customer places first order] --> B[Estimate delivery time]
+B --> C{Over 45 min?}
+C -- Yes --> D[Show delay warning]
+C -- No --> E[Order proceeds]
+D --> E
+E --> F{Delivered late?}
+F -- Yes --> G[Auto credit Rs 40 and apology]
+F -- No --> H[Normal delivery]
+G --> I[Reorder nudge after 48 hours]
+H --> I
+</pre></div>
+</div>
+
+<div class="card" style="margin-bottom:14px"><h2>Business case (illustrative)</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Conservative</th><th>Base</th><th>Optimistic</th></tr>
+<tr><td>Share of lost repeat rate won back</td><td>50%</td><td>75%</td><td>100%</td></tr>
+<tr><td>Total cost (Rs lakh)</td><td>3.15</td><td>3.15</td><td>3.15</td></tr>
+<tr><td>Extra contribution (Rs lakh)</td><td>3.6</td><td>5.4</td><td>7.2</td></tr>
+<tr><td>Net benefit (Rs lakh)</td><td>0.5</td><td>2.3</td><td>4.1</td></tr>
+<tr><td>ROI</td><td>15%</td><td class="ok">72%</td><td>130%</td></tr>
+</table></div>
+<p class="note">Break-even: win back 44% of the lost repeat rate. Recommendations: rider incentive in East and South, delay warning with auto credit, and an A/B test of the July fee change.</p></div>
+
+<p class="note">All data in this project is simulated for learning. Method and requirements are in the BRD document.</p>
+</main>
+<script>
+function bars(id,rows,max,fmt){
+  var h='';
+  rows.forEach(function(r){
+    var vals=r.slice(1);
+    h+='<div class="row"><span>'+r[0]+'</span><div>';
+    vals.forEach(function(v,i){h+='<div class="track"><div class="bar'+(i?' b':'')+'" style="width:'+(v/max*100)+'%"></div></div>';});
+    h+='</div><span>'+vals.map(fmt).join(' / ')+'</span></div>';
+  });
+  document.getElementById(id).innerHTML=h;
+}
+var p=function(v){return v+'%'},m=function(v){return v};
+bars('c1',[['Dec 25',42.4],['Jan',41.6],['Feb',42.8],['Mar',45.9],['Apr',45.8],['May',45.6],['Jun',44.7],['Jul',38.1],['Aug',40.0],['Sep',35.3],['Oct',36.9]],60,p);
+bars('c2',[['Up to 30 min',53.5],['31-40 min',46.3],['41-50 min',35.7],['Over 50 min',27.5],['Cancelled',17.3]],60,p);
+bars('c3',[['Central',46.3,48.9],['North',44.4,42.8],['West',45.5,37.4],['South',42.5,35.5],['East',41.6,25.8]],60,p);
+bars('c4',[['Central',32.9,35.3],['North',36.4,37.8],['West',37.2,39.4],['South',37.4,45.6],['East',39.7,53.3]],60,m);
+bars('c5',[['Late delivery',21,112],['Fees',9,96],['Wrong item',44,70],['Refund',40,67],['Food quality',44,50],['Rider',18,20],['App',14,12]],120,m);
+</script>
+
+<!--claude-mermaid-runtime-begin:4550-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+if(typeof mermaid==='undefined')return;
+var atLoad=mermaid.startOnLoad;
+mermaid.startOnLoad=false;
+mermaid.registerExternalDiagrams([{id:'eventmodeling',detector:function(){return false;},loader:function(){return Promise.reject(new Error('not drawn'));}}]);
+try{mermaid.detectType('eventmodeling\ntf 01 evt A');}catch(e){if(e.name==='UnknownDiagramError'){mermaid.startOnLoad=atLoad;return;}}
+throw new Error('Mermaid guard is not in effect');
+})();
+(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+function source(el){
+var out='';
+for(var n=el.firstChild;n;n=n.nextSibling){
+if(n.nodeType===3)out+=n.data;
+else if(n.nodeName==='BR')out+='<br>';
+else if(n.nodeType===1)out+=(out.slice(-1)==='<'&&n.textContent[0]==='>'?'<'+n.localName+'>':'')+source(n);
+}
+return out;
+}
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:source(pre),text:pre.textContent};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function token(){
+try{return window.crypto.getRandomValues(new Uint32Array(4)).join('-');}
+catch(e){return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);}
+}
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var name='claude-mermaid-'+seq++;
+var id='claude-mermaid-'+token();
+mermaid.render(id,it.src).catch(function(e){
+if(it.src===it.text)throw e;
+return mermaid.render(id,it.text);
+}).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg.split(id).join(name);
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+</body>
+</html>
